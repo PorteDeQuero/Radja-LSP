@@ -1,0 +1,118 @@
+# Sportify — Penyewaan Lapangan Badminton
+
+Aplikasi web untuk pendaftaran penyewa, booking lapangan, verifikasi jadwal dan pembayaran, serta publikasi informasi klub.
+
+## Teknologi
+
+- PHP 8.3+ dan Laravel 13
+- MySQL/MariaDB
+- Blade, Tailwind CSS 4, Vite 8
+- Eloquent ORM dan Laravel public storage
+
+## Skema database
+
+```mermaid
+erDiagram
+    USERS ||--o{ BOOKINGS : membuat
+    LAPANGANS ||--o{ BOOKINGS : dipesan
+    BOOKINGS ||--o| PAYMENTS : dibayar
+    USERS ||--o{ ANNOUNCEMENTS : menerbitkan
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string phone
+        string role
+        string account_status
+    }
+    LAPANGANS {
+        bigint id PK
+        string nama_lapangan
+        string jenis_lantai
+        decimal harga_per_jam
+        string foto_path
+        boolean is_active
+    }
+    BOOKINGS {
+        bigint id PK
+        bigint user_id FK
+        bigint lapangan_id FK
+        date tanggal
+        time jam_mulai
+        time jam_selesai
+        decimal total_harga
+        string status
+        text catatan_admin
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint booking_id FK
+        string metode_pembayaran
+        decimal jumlah_bayar
+        string bukti_transfer_path
+        string status
+        timestamp verified_at
+    }
+    ANNOUNCEMENTS {
+        bigint id PK
+        bigint user_id FK
+        string judul
+        text isi
+        string media_path
+        string media_type
+        boolean is_published
+    }
+```
+
+## Instalasi dan konfigurasi (Linux)
+
+Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql` aktif, Composer, Node.js/npm, dan MySQL/MariaDB tersedia. Dari direktori proyek:
+
+1. `composer install`
+2. `npm install`
+3. Aktifkan ekstensi PDO MySQL untuk PHP CLI (misalnya `extension=pdo_mysql` pada `php.ini` atau file konfigurasi tambahan PHP), lalu pastikan `php -m` menampilkan `PDO` dan `pdo_mysql`.
+4. Buat database MySQL `badminton_lsp` dan database test terpisah `badminton_lsp_test`. Jika akun aplikasi belum tersedia, jalankan perintah berikut sebagai administrator MySQL; ganti password contoh sebelum digunakan:
+
+   ```sql
+   CREATE DATABASE badminton_lsp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE badminton_lsp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'badminton_app'@'127.0.0.1' IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_KUAT';
+   GRANT ALL PRIVILEGES ON badminton_lsp.* TO 'badminton_app'@'127.0.0.1';
+   GRANT ALL PRIVILEGES ON badminton_lsp_test.* TO 'badminton_app'@'127.0.0.1';
+   ```
+
+5. Salin `.env.example` menjadi `.env` bila belum ada, lalu atur:
+   - `DB_CONNECTION=mysql`
+   - `DB_HOST=127.0.0.1`
+   - `DB_PORT=3306`
+   - `DB_DATABASE=badminton_lsp`
+   - `DB_USERNAME=badminton_app` dan `DB_PASSWORD` sesuai user MySQL yang dibuat.
+6. Jalankan `php artisan key:generate`.
+7. Jalankan `php artisan migrate:fresh --seed`.
+8. Jalankan `php artisan storage:link`.
+9. Bangun aset dengan `npm run build`.
+10. Jalankan aplikasi menggunakan `php artisan serve` dan buka `http://127.0.0.1:8000`.
+
+Test suite menggunakan MySQL `badminton_lsp_test` (bukan database aplikasi) karena test melakukan refresh skema.
+
+Folder `storage/app/public` berisi foto lapangan, media pengumuman, dan bukti pembayaran yang diunggah. Jalankan server dengan akses tulis ke `storage` dan `bootstrap/cache`.
+
+## Alur aplikasi
+
+- Penyewa mendaftar; akun baru berstatus `pending` dan harus disetujui admin sebelum booking.
+- Booking menghitung tarif dari durasi. Booking hanya dapat disetujui jika tidak bertabrakan dengan booking lain yang sudah `approved` pada lapangan dan tanggal yang sama.
+- Pembayaran dapat dikonfirmasi untuk booking yang disetujui; penyewa mengunggah bukti berupa gambar.
+- Admin mengelola akun penyewa, persetujuan booking/pembayaran, lapangan, dan pengumuman gambar/video.
+
+## Antarmuka dan animasi
+
+Antarmuka menggunakan Tailwind CSS dengan kartu translucent/glass, latar gradien, navigasi responsif, serta fokus keyboard yang jelas. GIF rally badminton lokal di `public/images/badminton-rally.gif` dipakai pada hero dan keadaan akun/daftar kosong, sehingga tidak memerlukan layanan gambar eksternal.
+
+## Akun uji coba
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@badminton.test` | `password` |
+| Penyewa | `penyewa@badminton.test` | `password` |
+
+Seed database dengan `php artisan db:seed` untuk membuat kedua akun, dua lapangan awal, dan satu pengumuman.
