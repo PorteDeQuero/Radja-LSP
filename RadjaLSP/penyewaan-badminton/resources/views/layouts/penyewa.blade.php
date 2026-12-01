@@ -23,10 +23,9 @@
         $sidebarLinks = $isApproved
             ? [
                 [
-                    'group' => 'Menu Utama',
+                    'group' => 'Aktivitas',
                     'items' => [
-                        ['route' => 'home', 'patterns' => ['home'], 'label' => 'Beranda', 'icon' => 'home', 'tone' => 'text-emerald-600 dark:text-emerald-400'],
-                        ['route' => 'penyewa.bookings.create', 'patterns' => ['penyewa.bookings.create'], 'label' => 'Booking Lapangan', 'icon' => 'calendar', 'tone' => 'text-teal-600 dark:text-teal-400'],
+                        ['route' => 'penyewa.bookings.create', 'patterns' => ['penyewa.bookings.create'], 'label' => 'Booking Lapangan', 'icon' => 'calendar', 'tone' => 'text-emerald-600 dark:text-emerald-400'],
                         ['route' => 'penyewa.dashboard', 'patterns' => ['penyewa.dashboard', 'penyewa.bookings.index'], 'label' => 'Riwayat Booking', 'icon' => 'clock', 'tone' => 'text-sky-600 dark:text-sky-400'],
                     ],
                 ],
@@ -34,7 +33,7 @@
                     'group' => 'Informasi',
                     'items' => [
                         ['route' => 'penyewa.announcements', 'patterns' => ['penyewa.announcements'], 'label' => 'Pengumuman', 'icon' => 'megaphone', 'tone' => 'text-amber-600 dark:text-amber-400'],
-                        ['route' => 'penyewa.status', 'patterns' => ['penyewa.status'], 'label' => 'Status Akun', 'icon' => 'shield-check', 'tone' => 'text-slate-500 dark:text-slate-400'],
+                        ['route' => 'penyewa.status', 'patterns' => ['penyewa.status'], 'label' => 'Status Akun', 'icon' => 'shield-check', 'tone' => 'text-teal-600 dark:text-teal-400'],
                     ],
                 ],
             ]
@@ -42,7 +41,6 @@
                 [
                     'group' => 'Akun',
                     'items' => [
-                        ['route' => 'home', 'patterns' => ['home'], 'label' => 'Beranda', 'icon' => 'home', 'tone' => 'text-emerald-600 dark:text-emerald-400'],
                         ['route' => 'penyewa.status', 'patterns' => ['penyewa.status'], 'label' => 'Status Akun', 'icon' => 'shield-check', 'tone' => 'text-amber-600 dark:text-amber-400'],
                         ['route' => 'penyewa.dashboard', 'patterns' => ['penyewa.dashboard', 'penyewa.bookings.index'], 'label' => 'Riwayat Booking', 'icon' => 'clock', 'tone' => 'text-sky-600 dark:text-sky-400'],
                     ],
@@ -59,7 +57,7 @@
             aria-label="Navigasi Penyewa"
         >
             <div class="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
-                <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
+                <a href="{{ $isApproved ? route('penyewa.dashboard') : route('penyewa.status') }}" class="flex min-w-0 items-center gap-3">
                     <x-brand-mark class="size-9 shrink-0" />
                     <div data-sidebar-text class="min-w-0">
                         <span class="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-white">Sportify</span>
@@ -104,32 +102,15 @@
                 @endforeach
             </nav>
 
-            <div class="space-y-3 border-t border-slate-200 p-3 dark:border-slate-800">
-                <div class="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/70">
-                    <x-icon name="user-circle" class="size-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                    <span data-sidebar-text class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</span>
-                    <button
-                        type="button"
-                        data-theme-toggle
-                        aria-pressed="false"
-                        aria-label="Aktifkan mode gelap"
-                        class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-                    >
-                        <x-icon name="moon" class="size-4 dark:hidden" />
-                        <x-icon name="sun" class="hidden size-4 dark:block" />
-                    </button>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button
-                        type="submit"
-                        title="Keluar"
-                        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                    >
-                        <x-icon name="arrow-right-start-on-rectangle" class="size-5 shrink-0 text-slate-500 dark:text-slate-400" />
-                        <span data-sidebar-text class="truncate">Keluar</span>
-                    </button>
-                </form>
+            <div class="border-t border-slate-200 p-3 dark:border-slate-800">
+                <a
+                    href="{{ route('home') }}"
+                    title="Lihat Beranda"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                    <x-icon name="globe-alt" class="size-5 shrink-0 text-slate-500 dark:text-slate-400" />
+                    <span data-sidebar-text class="truncate">Lihat Beranda</span>
+                </a>
             </div>
         </aside>
 
@@ -145,6 +126,32 @@
                         <x-icon name="bars-3" class="size-5" />
                     </button>
                     <span class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">@yield('title', 'Area Penyewa')</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        data-theme-toggle
+                        aria-pressed="false"
+                        aria-label="Aktifkan mode gelap"
+                        class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        <x-icon name="moon" class="size-4 dark:hidden" />
+                        <x-icon name="sun" class="hidden size-4 dark:block" />
+                    </button>
+
+                    <div class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs sm:inline-flex dark:border-slate-700 dark:bg-slate-800">
+                        <x-icon name="user-circle" class="size-4 text-emerald-700 dark:text-emerald-400" />
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</span>
+                    </div>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn-secondary px-3 py-1.5 text-xs">
+                            <x-icon name="arrow-right-start-on-rectangle" class="size-4" />
+                            <span class="hidden sm:inline">Keluar</span>
+                        </button>
+                    </form>
                 </div>
             </header>
 
