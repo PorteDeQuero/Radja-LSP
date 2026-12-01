@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title description">
+  <title id="title">QRIS demo</title>
+  <desc id="description">Ilustrasi QRIS yang tidak bisa dipindai atau digunakan untuk pembayaran.</desc>
+  <rect width="240" height="240" rx="18" fill="#fff"/>
+  <g fill="#172554">
+    <path d="M20 20h70v70H20zm10 10v50h50V30z"/>
+    <path d="M40 40h30v30H40z"/>
+    <path d="M150 20h70v70h-70zm10 10v50h50V30z"/>
+    <path d="M170 40h30v30h-30z"/>
+    <path d="M20 150h70v70H20zm10 10v50h50v-50z"/>
+    <path d="M40 170h30v30H40z"/>
+    <path d="M105 20h12v12h-12zm24 0h12v24h-12zm-24 24h24v12h-24zm24 12h12v24h-12zm-24 12h12v24h-12zm24 12h24v12h-24zm24 12h12v12h-12zm24 12h12v24h-12zm-48 12h24v12h-24zm-24 12h12v24h-12zm24 12h12v12h-12zm24 0h24v12h-24zm36 0h12v24h-12zm-72 24h24v12h-24zm36 0h12v24h-12zm24 12h24v12h-24zm-48 12h12v24h-12zm24 12h12v12h-12zm24 0h12v12h-12z"/>
+  </g>
+  <rect x="57" y="101" width="126" height="38" rx="10" fill="#7c3aed"/>
+  <text x="120" y="126" fill="#fff" font-family="Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle">DEMO</text>
+</svg>

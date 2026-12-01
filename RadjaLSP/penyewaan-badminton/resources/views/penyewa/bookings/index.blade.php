@@ -54,7 +54,11 @@
                         </p>
                         <x-status-badge :status="$booking->payment->status" />
                     </div>
-                    <img src="{{ Storage::url($booking->payment->bukti_transfer_path) }}" alt="Bukti pembayaran booking {{ $booking->id }}" class="mt-3 max-h-64 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1 dark:border-slate-800 dark:bg-slate-950">
+                    @if ($booking->payment->bukti_transfer_path)
+                        <img src="{{ Storage::url($booking->payment->bukti_transfer_path) }}" alt="Bukti pembayaran booking {{ $booking->id }}" class="mt-3 max-h-64 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1 dark:border-slate-800 dark:bg-slate-950">
+                    @else
+                        <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">Pembayaran tunai. Tidak ada bukti gambar yang dikirim.</p>
+                    @endif
                 </div>
             @elseif ($booking->status === 'approved')
                 @if ($booking->payment)
@@ -63,17 +67,40 @@
                         Pembayaran ditolak. Silakan kirim ulang bukti pembayaran yang benar.
                     </p>
                 @endif
-                <form method="POST" enctype="multipart/form-data" action="{{ route('penyewa.bookings.payment', $booking) }}" class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-3 dark:border-slate-800">
+                <form method="POST" enctype="multipart/form-data" action="{{ route('penyewa.bookings.payment', $booking) }}" data-payment-form class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-3 dark:border-slate-800">
                     @csrf
                     <div>
                         <label for="metode-{{ $booking->id }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Metode pembayaran</label>
                         <select id="metode-{{ $booking->id }}" name="metode_pembayaran" class="field-input" required>
-                            <option>Transfer Bank</option>
-                            <option>QRIS</option>
-                            <option>Tunai</option>
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Tunai">Tunai</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div data-payment-method="Transfer Bank" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 sm:col-span-3 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100">
+                        <h3 class="font-bold">Rekening tujuan (demo)</h3>
+                        <dl class="mt-2 grid gap-1 sm:grid-cols-2">
+                            <div><dt class="inline font-medium">Bank:</dt> <dd class="inline">BCA</dd></div>
+                            <div><dt class="inline font-medium">Nomor rekening:</dt> <dd class="inline font-mono font-bold">1234567890</dd></div>
+                            <div><dt class="inline font-medium">Atas nama:</dt> <dd class="inline">SPORTIFY BADMINTON (DEMO)</dd></div>
+                            <div><dt class="inline font-medium">Jumlah:</dt> <dd class="inline font-bold">Rp{{ number_format($booking->total_harga, 0, ',', '.') }}</dd></div>
+                        </dl>
+                        <p class="mt-2 text-xs">Rekening ini hanya contoh dan tidak menerima pembayaran sungguhan.</p>
+                    </div>
+                    <div data-payment-method="QRIS" class="hidden rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-950 sm:col-span-3 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-100">
+                        <h3 class="font-bold">QRIS (demo)</h3>
+                        <div class="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                            <img src="{{ asset('images/qris-dummy.svg') }}" alt="Ilustrasi QRIS demo yang tidak dapat digunakan untuk pembayaran" class="size-44 rounded-xl border border-violet-200 bg-white p-2 dark:border-violet-800">
+                            <div>
+                                <p class="font-semibold">Jumlah: Rp{{ number_format($booking->total_harga, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-xs">Gambar QRIS ini hanya ilustrasi dan tidak dapat dipindai untuk pembayaran.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-payment-method="Tunai" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:col-span-3 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                        Pembayaran tunai dilakukan langsung di lokasi. Data rekening dan QRIS demo tidak berlaku untuk metode ini.
+                    </div>
+                    <div data-payment-proof class="sm:col-span-2">
                         <label for="bukti-{{ $booking->id }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Bukti pembayaran (gambar)</label>
                         <input id="bukti-{{ $booking->id }}" name="bukti_transfer" type="file" accept="image/*" class="field-file" required>
                     </div>

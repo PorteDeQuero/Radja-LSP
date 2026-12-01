@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Announcement;
 use App\Models\Booking;
 use App\Models\Lapangan;
 use App\Models\User;
@@ -141,6 +142,79 @@ class RentalWorkflowTest extends TestCase
             'user_id' => $tenant->id,
             'lapangan_id' => $court->id,
             'total_harga' => 160000,
+        ]);
+
+        $this->assertDatabaseHas('announcements', [
+            'user_id' => $admin->id,
+            'judul' => '🔥 PROMO DISKON 20% — Lapangan Diskon',
+            'is_published' => true,
+        ]);
+        $this->assertStringContainsString('Harga promo: Rp80.000/jam.', Announcement::firstOrFail()->isi);
+    }
+
+    public function test_payment_page_shows_demo_qris_and_bank_transfer_instructions(): void
+    {
+        $tenant = User::factory()->create(['role' => 'penyewa', 'account_status' => 'approved']);
+        $court = Lapangan::create([
+            'nama_lapangan' => 'Lapangan Pembayaran',
+            'jenis_lantai' => 'Vinyl',
+            'harga_per_jam' => 80000,
+            'is_active' => true,
+        ]);
+        $booking = Booking::create([
+            'user_id' => $tenant->id,
+            'lapangan_id' => $court->id,
+            'tanggal' => now()->addDays(2)->toDateString(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'total_harga' => 160000,
+            'status' => 'approved',
+        ]);
+
+        $this->actingAs($tenant)
+            ->get(route('penyewa.bookings.index'))
+            ->assertOk()
+            ->assertSee('images/qris-dummy.svg')
+            ->assertSee('1234567890')
+            ->assertSee('SPORTIFY BADMINTON (DEMO)')
+            ->assertSee('hanya ilustrasi dan tidak dapat dipindai');
+    }
+
+    public function test_tenant_can_confirm_cash_payment_without_uploading_proof(): void
+    {
+        $tenant = User::factory()->create(['role' => 'penyewa', 'account_status' => 'approved']);
+        $court = Lapangan::create([
+            'nama_lapangan' => 'Lapangan Tunai',
+            'jenis_lantai' => 'Vinyl',
+            'harga_per_jam' => 80000,
+            'is_active' => true,
+        ]);
+        $booking = Booking::create([
+            'user_id' => $tenant->id,
+            'lapangan_id' => $court->id,
+            'tanggal' => now()->addDays(2)->toDateString(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'total_harga' => 160000,
+            'status' => 'approved',
+        ]);
+
+        $this->actingAs($tenant)
+            ->post(route('penyewa.bookings.payment', $booking), [
+                'metode_pembayaran' => 'QRIS',
+            ])
+            ->assertSessionHasErrors('bukti_transfer');
+
+        $this->post(route('penyewa.bookings.payment', $booking), [
+                'metode_pembayaran' => 'Tunai',
+            ])
+            ->assertSessionHas('success', 'Konfirmasi pembayaran tunai berhasil dikirim dan menunggu verifikasi.');
+
+        $this->assertDatabaseHas('payments', [
+            'booking_id' => $booking->id,
+            'metode_pembayaran' => 'Tunai',
+            'bukti_transfer_path' => null,
+            'status' => 'pending',
         ]);
     }
 

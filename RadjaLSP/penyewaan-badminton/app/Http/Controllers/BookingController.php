@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
 {
@@ -89,12 +90,20 @@ class BookingController extends Controller
 
         $validated = $request->validate([
             'metode_pembayaran' => ['required', 'in:Transfer Bank,QRIS,Tunai'],
-            'bukti_transfer' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'bukti_transfer' => [
+                Rule::requiredIf(in_array($request->input('metode_pembayaran'), ['Transfer Bank', 'QRIS'], true)),
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
         ]);
 
         $oldPath = $payment?->bukti_transfer_path;
         DB::transaction(function () use ($request, $booking, $validated, $payment) {
-            $path = $request->file('bukti_transfer')->store('bukti-transfer', 'public');
+            $path = $request->hasFile('bukti_transfer')
+                ? $request->file('bukti_transfer')->store('bukti-transfer', 'public')
+                : null;
             $attributes = [
                 'metode_pembayaran' => $validated['metode_pembayaran'],
                 'jumlah_bayar' => $booking->total_harga,
@@ -113,6 +122,10 @@ class BookingController extends Controller
             Storage::disk('public')->delete($oldPath);
         }
 
-        return back()->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi.');
+        $message = $validated['metode_pembayaran'] === 'Tunai'
+            ? 'Konfirmasi pembayaran tunai berhasil dikirim dan menunggu verifikasi.'
+            : 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi.';
+
+        return back()->with('success', $message);
     }
 }

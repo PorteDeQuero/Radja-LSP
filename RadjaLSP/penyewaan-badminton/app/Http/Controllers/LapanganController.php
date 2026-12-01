@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Lapangan;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -90,10 +92,28 @@ class LapanganController extends Controller
             ]);
         }
 
-        $lapangan->update([
-            'diskon_persen' => $persen,
-            'diskon_berakhir_at' => $expiresAt,
-        ]);
+        DB::transaction(function () use ($request, $lapangan, $persen, $expiresAt) {
+            $lapangan->update([
+                'diskon_persen' => $persen,
+                'diskon_berakhir_at' => $expiresAt,
+            ]);
+
+            $hargaPromo = $lapangan->effectiveHourlyPrice();
+            Announcement::create([
+                'user_id' => $request->user()->id,
+                'judul' => "🔥 PROMO DISKON {$persen}% — {$lapangan->nama_lapangan}",
+                'isi' => implode("\n", [
+                    'Kabar gembira untuk pecinta badminton! 🏸',
+                    "Dapatkan diskon {$persen}% untuk sewa {$lapangan->nama_lapangan}.",
+                    'Harga normal: Rp'.number_format((float) $lapangan->harga_per_jam, 0, ',', '.').'/jam.',
+                    'Harga promo: Rp'.number_format($hargaPromo, 0, ',', '.').'/jam.',
+                    'Promo berlaku sampai '.$expiresAt->format('d M Y, H:i').'.',
+                    '',
+                    'Yuk, ajak teman main dan booking lapangan sekarang sebelum promonya berakhir! 🎉',
+                ]),
+                'is_published' => true,
+            ]);
+        });
 
         return back()->with('success', "Diskon {$persen}% untuk {$lapangan->nama_lapangan} aktif dan akan berhenti otomatis.");
     }

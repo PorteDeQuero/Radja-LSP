@@ -26,10 +26,16 @@
                 Rp{{ number_format($payment->jumlah_bayar, 0, ',', '.') }}
             </p>
 
-            <a href="{{ Storage::url($payment->bukti_transfer_path) }}" target="_blank" rel="noopener" class="group mt-4 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700">
-                <img src="{{ Storage::url($payment->bukti_transfer_path) }}" alt="Bukti transfer dari {{ $payment->booking->user->name }}" class="max-h-72 w-full rounded-lg object-contain">
-                <span class="mt-2 block text-center text-xs font-medium text-slate-500 group-hover:text-emerald-700 dark:text-slate-400 dark:group-hover:text-emerald-400">Klik gambar untuk membuka ukuran penuh</span>
-            </a>
+            @if ($payment->bukti_transfer_path)
+                <a href="{{ Storage::url($payment->bukti_transfer_path) }}" target="_blank" rel="noopener" class="group mt-4 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-emerald-700">
+                    <img src="{{ Storage::url($payment->bukti_transfer_path) }}" alt="Bukti transfer dari {{ $payment->booking->user->name }}" class="max-h-72 w-full rounded-lg object-contain">
+                    <span class="mt-2 block text-center text-xs font-medium text-slate-500 group-hover:text-emerald-700 dark:text-slate-400 dark:group-hover:text-emerald-400">Klik gambar untuk membuka ukuran penuh</span>
+                </a>
+            @else
+                <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                    Pembayaran tunai. Verifikasi setelah pembayaran diterima di lokasi.
+                </p>
+            @endif
 
             @if ($payment->status === 'pending')
                 <div class="mt-5 flex flex-wrap gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">

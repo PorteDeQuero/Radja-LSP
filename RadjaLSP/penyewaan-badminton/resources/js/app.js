@@ -521,6 +521,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    document.querySelectorAll('[data-payment-form]').forEach((form) => {
+        const methodSelect = form.querySelector('select[name="metode_pembayaran"]');
+        const instructions = form.querySelectorAll('[data-payment-method]');
+        const proofField = form.querySelector('[data-payment-proof]');
+        const proofInput = proofField?.querySelector('input[type="file"]');
+
+        if (!methodSelect) {
+            return;
+        }
+
+        const syncPaymentInstructions = () => {
+            instructions.forEach((instruction) => {
+                instruction.classList.toggle('hidden', instruction.dataset.paymentMethod !== methodSelect.value);
+            });
+            const needsProof = methodSelect.value !== 'Tunai';
+            proofField?.classList.toggle('hidden', !needsProof);
+            if (proofInput) {
+                proofInput.required = needsProof;
+            }
+        };
+
+        methodSelect.addEventListener('change', syncPaymentInstructions);
+        syncPaymentInstructions();
+    });
+
     const countdownEls = document.querySelectorAll('[data-discount-countdown]');
     if (countdownEls.length > 0) {
         const formatRemaining = (ms) => {
