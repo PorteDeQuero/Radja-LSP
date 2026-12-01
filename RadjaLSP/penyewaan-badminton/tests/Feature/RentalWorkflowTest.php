@@ -206,8 +206,8 @@ class RentalWorkflowTest extends TestCase
             ->assertSessionHasErrors('bukti_transfer');
 
         $this->post(route('penyewa.bookings.payment', $booking), [
-                'metode_pembayaran' => 'Tunai',
-            ])
+            'metode_pembayaran' => 'Tunai',
+        ])
             ->assertSessionHas('success', 'Konfirmasi pembayaran tunai berhasil dikirim dan menunggu verifikasi.');
 
         $this->assertDatabaseHas('payments', [
