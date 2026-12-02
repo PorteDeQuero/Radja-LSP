@@ -315,6 +315,82 @@ class RentalWorkflowTest extends TestCase
             ->assertSee('Tidak ada akun penyewa yang cocok dengan "tidakada".');
     }
 
+    public function test_public_home_paginates_lapangan_and_announcements_for_guests_and_logged_in_tenants(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);
+        $tenant = User::factory()->create(['role' => 'penyewa', 'account_status' => 'approved']);
+
+        foreach (range(1, 3) as $number) {
+            Lapangan::create([
+                'nama_lapangan' => "Lapangan Publik {$number}",
+                'jenis_lantai' => 'Vinyl',
+                'harga_per_jam' => 80000,
+                'is_active' => true,
+                'created_at' => now()->subMinutes($number),
+            ]);
+        }
+
+        foreach (range(1, 7) as $number) {
+            Announcement::create([
+                'user_id' => $admin->id,
+                'judul' => "Pengumuman Publik {$number}",
+                'isi' => "Isi pengumuman {$number}",
+                'is_published' => true,
+                'created_at' => now()->subMinutes($number),
+            ]);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lapangan Publik 1')
+            ->assertSee('Lapangan Publik 2')
+            ->assertDontSee('Lapangan Publik 3')
+            ->assertSee('Pengumuman Publik 1')
+            ->assertSee('Pengumuman Publik 6')
+            ->assertDontSee('Pengumuman Publik 7')
+            ->assertSee('lapangan_page=2')
+            ->assertSee('announcement_page=2')
+            ->assertSee('lapangan_page=2#lapangan')
+            ->assertSee('announcement_page=2#pengumuman');
+
+        $this->actingAs($tenant)
+            ->get(route('home', ['lapangan_page' => 2, 'announcement_page' => 2]))
+            ->assertOk()
+            ->assertSee('Lapangan Publik 3')
+            ->assertDontSee('Lapangan Publik 1')
+            ->assertSee('Pengumuman Publik 7')
+            ->assertDontSee('Pengumuman Publik 1');
+    }
+
+    public function test_tenant_announcements_are_paginated_six_per_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);
+        $tenant = User::factory()->create(['role' => 'penyewa', 'account_status' => 'approved']);
+
+        foreach (range(1, 7) as $number) {
+            Announcement::create([
+                'user_id' => $admin->id,
+                'judul' => "Pengumuman Penyewa {$number}",
+                'isi' => "Isi pengumuman {$number}",
+                'is_published' => true,
+                'created_at' => now()->subMinutes($number),
+            ]);
+        }
+
+        $this->actingAs($tenant)
+            ->get(route('penyewa.announcements'))
+            ->assertOk()
+            ->assertSee('Pengumuman Penyewa 1')
+            ->assertSee('Pengumuman Penyewa 6')
+            ->assertDontSee('Pengumuman Penyewa 7')
+            ->assertSee('page=2#pengumuman');
+
+        $this->get(route('penyewa.announcements', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Pengumuman Penyewa 7')
+            ->assertDontSee('Pengumuman Penyewa 1');
+    }
+
     public function test_admin_announcements_bookings_and_payments_render_in_tables(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);

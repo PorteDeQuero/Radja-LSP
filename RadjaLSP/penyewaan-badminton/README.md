@@ -166,6 +166,7 @@ Batas upload PHP disetel ke 25 MB per file dan 30 MB per request di `public/.use
 - Booking menghitung tarif dari durasi. Booking hanya dapat disetujui jika tidak bertabrakan dengan booking lain yang sudah `approved` pada lapangan dan tanggal yang sama.
 - Pembayaran dapat dikonfirmasi untuk booking yang disetujui; penyewa mengunggah bukti berupa gambar.
 - Admin mengelola akun penyewa, persetujuan booking/pembayaran, lapangan, dan pengumuman gambar/video.
+- Beranda menampilkan lapangan aktif dua per halaman dan pengumuman enam per halaman. Halaman pengumuman penyewa juga menampilkan enam pengumuman per halaman. Pagination diperbarui tanpa memuat ulang seluruh halaman dan mempertahankan posisi scroll.
 
 ## Antarmuka dan animasi
 

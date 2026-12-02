@@ -10,8 +10,16 @@ use App\Models\Lapangan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $lapangans = Lapangan::where('is_active', true)->latest()->get();
-    $announcements = Announcement::where('is_published', true)->latest()->get();
+    $lapangans = Lapangan::where('is_active', true)
+        ->latest()
+        ->paginate(2, ['*'], 'lapangan_page')
+        ->withQueryString()
+        ->fragment('lapangan');
+    $announcements = Announcement::where('is_published', true)
+        ->latest()
+        ->paginate(6, ['*'], 'announcement_page')
+        ->withQueryString()
+        ->fragment('pengumuman');
 
     return view('welcome', compact('lapangans', 'announcements'));
 })->name('home');
@@ -40,7 +48,11 @@ Route::middleware(['auth', 'role:penyewa'])
         Route::post('/booking/{booking}/pembayaran', [BookingController::class, 'payment'])->name('bookings.payment');
         Route::get('/pengumuman', function () {
             return view('penyewa.announcements', [
-                'announcements' => Announcement::where('is_published', true)->latest()->paginate(9),
+                'announcements' => Announcement::where('is_published', true)
+                    ->latest()
+                    ->paginate(6)
+                    ->withQueryString()
+                    ->fragment('pengumuman'),
             ]);
         })->name('announcements');
     });

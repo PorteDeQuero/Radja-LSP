@@ -613,4 +613,113 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.querySelector('[data-eye-closed]')?.classList.toggle('hidden', !show);
         });
     });
+
+    const updatePaginatedContent = async (url, onlyKey = null, updateHistory = false) => {
+        const sections = [...document.querySelectorAll('[data-ajax-pagination]')]
+            .filter((section) => !onlyKey || section.dataset.ajaxPagination === onlyKey);
+
+        if (sections.length === 0) {
+            return false;
+        }
+
+        sections.forEach((section) => section.setAttribute('aria-busy', 'true'));
+
+        try {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (!response.ok) {
+                throw new Error(`Pagination request failed with status ${response.status}`);
+            }
+
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const replacements = sections.map((section) => {
+                const key = section.dataset.ajaxPagination;
+                const resultsSelector = `[data-pagination-results="${key}"]`;
+                const currentResults = section.matches(resultsSelector)
+                    ? section
+                    : section.querySelector(resultsSelector);
+                const currentLinks = section.querySelector(`[data-pagination-links="${key}"]`);
+                const nextSection = page.querySelector(`[data-ajax-pagination="${key}"]`);
+                const nextResults = nextSection?.matches(resultsSelector)
+                    ? nextSection
+                    : nextSection?.querySelector(resultsSelector);
+                const nextLinks = nextSection?.querySelector(`[data-pagination-links="${key}"]`);
+
+                if (!currentResults || !currentLinks || !nextResults || !nextLinks) {
+                    throw new Error(`Pagination content for "${key}" is missing`);
+                }
+
+                return { currentResults, currentLinks, nextResults, nextLinks };
+            });
+
+            replacements.forEach(({ currentResults, currentLinks, nextResults, nextLinks }) => {
+                currentResults.innerHTML = nextResults.innerHTML;
+                currentLinks.innerHTML = nextLinks.innerHTML;
+            });
+
+            if (updateHistory) {
+                const currentState = window.history.state || {};
+                window.history.replaceState(
+                    { ...currentState, paginationScrollY: window.scrollY },
+                    '',
+                    window.location.href,
+                );
+                window.history.pushState({ pagination: onlyKey, paginationScrollY: window.scrollY }, '', url);
+            }
+
+            return true;
+        } finally {
+            sections.forEach((section) => section.removeAttribute('aria-busy'));
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-pagination-links] a[href]');
+        if (
+            !link ||
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            link.target
+        ) {
+            return;
+        }
+
+        const key = link.closest('[data-pagination-links]')?.dataset.paginationLinks;
+        const url = new URL(link.href, window.location.href);
+        if (!key || url.origin !== window.location.origin || url.pathname !== window.location.pathname) {
+            return;
+        }
+
+        event.preventDefault();
+        updatePaginatedContent(url, key, true).catch(() => {
+            window.location.assign(url.href);
+        });
+    });
+
+    if (document.querySelector('[data-ajax-pagination]')) {
+        window.history.scrollRestoration = 'manual';
+        const currentState = window.history.state || {};
+        window.history.replaceState(
+            { ...currentState, paginationScrollY: window.scrollY },
+            '',
+            window.location.href,
+        );
+
+        window.addEventListener('popstate', (event) => {
+            updatePaginatedContent(window.location.href)
+                .then((updated) => {
+                    if (updated && typeof event.state?.paginationScrollY === 'number') {
+                        window.scrollTo(0, event.state.paginationScrollY);
+                    }
+                })
+                .catch(() => {
+                    window.location.reload();
+                });
+        });
+    }
 });

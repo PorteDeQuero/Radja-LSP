@@ -6,7 +6,7 @@
     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Informasi jadwal operasional, pemeliharaan, dan kabar terbaru.</p>
 </div>
 
-<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+<div id="pengumuman" data-ajax-pagination="pengumuman" data-pagination-results="pengumuman" aria-live="polite" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     @forelse ($announcements as $announcement)
         <article class="surface-card flex flex-col overflow-hidden">
             @if ($announcement->media_path && $announcement->media_type === 'video')
@@ -41,5 +41,5 @@
     @endforelse
 </div>
 
-<div class="mt-8">{{ $announcements->links() }}</div>
+<div data-pagination-links="pengumuman" class="mt-8">{{ $announcements->links() }}</div>
 @endsection

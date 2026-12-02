@@ -44,11 +44,11 @@
     </div>
 </section>
 
-<section class="mt-12">
+<section id="lapangan" data-ajax-pagination="lapangan" class="mt-12">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
             <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Daftar lapangan</h2>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $lapangans->count() }} lapangan aktif siap dipesan.</p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $lapangans->total() }} lapangan aktif siap dipesan.</p>
         </div>
         @auth
             @if (auth()->user()->role === 'penyewa' && auth()->user()->account_status === 'approved')
@@ -60,7 +60,7 @@
         @endauth
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2">
+    <div data-pagination-results="lapangan" aria-live="polite" class="grid gap-6 md:grid-cols-2">
         @forelse ($lapangans as $lapangan)
             @php
                 $hasDiscount = $lapangan->hasActiveDiscount();
@@ -130,15 +130,16 @@
             </div>
         @endforelse
     </div>
+    <div data-pagination-links="lapangan" class="mt-8">{{ $lapangans->links() }}</div>
 </section>
 
-<section class="mt-12">
+<section id="pengumuman" data-ajax-pagination="pengumuman" class="mt-12">
     <div class="mb-6">
         <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Pengumuman</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Informasi jadwal, promo, dan pembaruan fasilitas dari pengelola.</p>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-3">
+    <div data-pagination-results="pengumuman" aria-live="polite" class="grid gap-6 md:grid-cols-3">
         @forelse ($announcements as $announcement)
             <article class="surface-card flex flex-col overflow-hidden">
                 @if ($announcement->media_path && $announcement->media_type === 'video')
@@ -169,5 +170,6 @@
             </div>
         @endforelse
     </div>
+    <div data-pagination-links="pengumuman" class="mt-8">{{ $announcements->links() }}</div>
 </section>
 @endsection
