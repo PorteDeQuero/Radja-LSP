@@ -152,13 +152,13 @@ Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql` aktif, Composer, Node.js/npm, dan 
 7. Jalankan `php artisan migrate:fresh --seed`.
 8. Jalankan `php artisan storage:link`.
 9. Bangun aset dengan `npm run build`.
-10. Jalankan aplikasi menggunakan `php -d upload_max_filesize=25M -d post_max_size=30M artisan serve` dan buka `http://127.0.0.1:8000`.
+10. Jalankan server pengembangan PHP langsung dari direktori proyek menggunakan `(cd public && php -d upload_max_filesize=25M -d post_max_size=30M -d memory_limit=512M -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php)`, lalu buka `http://127.0.0.1:8000`.
 
 Test suite menggunakan MySQL `badminton_lsp_test` (bukan database aplikasi) karena test melakukan refresh skema.
 
 Folder `storage/app/public` berisi foto lapangan, media pengumuman, dan bukti pembayaran yang diunggah. Jalankan server dengan akses tulis ke `storage` dan `bootstrap/cache`.
 
-Batas upload PHP disetel ke 25 MB per file dan 30 MB per request di `public/.user.ini` untuk server PHP-FPM/FastCGI. Server pengembangan `php artisan serve` memakai konfigurasi PHP CLI, jadi jalankan dengan opsi `-d` seperti langkah 10. Konfigurasi ini mencakup batas media pengumuman aplikasi sebesar 20 MB.
+Batas upload PHP disetel ke 25 MB per file, 30 MB per request, dan memori 512 MB di `public/.user.ini` untuk server PHP-FPM/FastCGI. Untuk server pengembangan, gunakan perintah langsung di langkah 10 agar opsi PHP berlaku pada proses yang menangani request; `php artisan serve` menjalankan proses server terpisah yang tidak mewarisi opsi `-d`. Konfigurasi ini mencakup batas media pengumuman aplikasi sebesar 20 MB dan mencegah renderer error kehabisan memori saat menangani request upload yang terlalu besar.
 
 ## Alur aplikasi
 

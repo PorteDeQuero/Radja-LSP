@@ -28,6 +28,7 @@
                 <div>
                     <label for="announcement-media" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Media gambar/video</label>
                     <input id="announcement-media" class="field-file" name="media" type="file" accept="image/*,video/mp4,video/webm,video/quicktime">
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Ukuran maksimal 20 MB.</p>
                 </div>
 
                 <div>

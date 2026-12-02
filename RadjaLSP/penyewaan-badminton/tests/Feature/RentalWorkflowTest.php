@@ -8,6 +8,8 @@ use App\Models\Lapangan;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RentalWorkflowTest extends TestCase
@@ -389,6 +391,46 @@ class RentalWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Pengumuman Penyewa 7')
             ->assertDontSee('Pengumuman Penyewa 1');
+    }
+
+    public function test_admin_cannot_upload_announcement_video_larger_than_twenty_megabytes(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.announcements.store'), [
+                'judul' => 'Video terlalu besar',
+                'isi' => 'Pengujian batas ukuran video.',
+                'media' => UploadedFile::fake()->create('promo.mp4', 20_481, 'video/mp4'),
+                'media_type' => 'video',
+                'is_published' => '1',
+            ])
+            ->assertSessionHasErrors('media');
+
+        $this->assertDatabaseMissing('announcements', ['judul' => 'Video terlalu besar']);
+        Storage::disk('public')->assertDirectoryEmpty('pengumuman');
+    }
+
+    public function test_admin_can_publish_announcement_with_video(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.announcements.store'), [
+                'judul' => 'Video turnamen',
+                'isi' => 'Cuplikan turnamen badminton.',
+                'media' => UploadedFile::fake()->create('turnamen.mp4', 100, 'video/mp4'),
+                'media_type' => 'video',
+                'is_published' => '1',
+            ])
+            ->assertRedirect(route('admin.announcements.index'))
+            ->assertSessionHas('success', 'Pengumuman berhasil diterbitkan.');
+
+        $announcement = Announcement::where('judul', 'Video turnamen')->firstOrFail();
+        $this->assertSame('video', $announcement->media_type);
+        Storage::disk('public')->assertExists($announcement->media_path);
     }
 
     public function test_admin_announcements_bookings_and_payments_render_in_tables(): void
