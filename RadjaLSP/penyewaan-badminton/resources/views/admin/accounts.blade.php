@@ -1,9 +1,34 @@
 @extends('layouts.admin')
 @section('title', 'Akun Penyewa')
 @section('content')
-<div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Akun penyewa</h1>
-    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Setujui atau tolak pendaftaran akun penyewa baru.</p>
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Akun penyewa</h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Setujui atau tolak pendaftaran akun penyewa baru.</p>
+    </div>
+
+    <form method="GET" action="{{ route('admin.accounts.index') }}" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <div class="relative min-w-0 flex-1 sm:w-72 sm:flex-initial">
+            <label for="search-accounts" class="sr-only">Cari akun penyewa</label>
+            <x-icon name="magnifying-glass" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <input
+                id="search-accounts"
+                type="search"
+                name="search"
+                value="{{ $search ?? '' }}"
+                placeholder="Cari nama, email, atau telepon..."
+                class="field-input mt-0 pl-9"
+            >
+        </div>
+        <button type="submit" class="btn-primary px-4 py-2.5 text-sm">
+            <span>Cari</span>
+        </button>
+        @if (!empty($search))
+            <a href="{{ route('admin.accounts.index') }}" class="btn-secondary px-3.5 py-2.5 text-sm">
+                Reset
+            </a>
+        @endif
+    </form>
 </div>
 
 <div class="surface-panel overflow-hidden">
@@ -52,7 +77,9 @@
                     </tr>
                 @empty
                     <tr>
-                        <td class="px-5 py-8 text-center text-slate-500 dark:text-slate-400" colspan="5">Belum ada akun penyewa.</td>
+                        <td class="px-5 py-8 text-center text-slate-500 dark:text-slate-400" colspan="5">
+                            {{ !empty($search) ? "Tidak ada akun penyewa yang cocok dengan \"{$search}\"." : 'Belum ada akun penyewa.' }}
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

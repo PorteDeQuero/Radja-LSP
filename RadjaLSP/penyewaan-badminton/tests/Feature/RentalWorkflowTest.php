@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Announcement;
 use App\Models\Booking;
 use App\Models\Lapangan;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -269,5 +270,102 @@ class RentalWorkflowTest extends TestCase
         $this->assertFalse($court->hasActiveDiscount());
         $this->assertSame(0, $court->diskon_persen);
         $this->assertNull($court->diskon_berakhir_at);
+    }
+
+    public function test_admin_can_search_tenant_accounts_by_name_email_or_phone(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved', 'name' => 'Admin Utama']);
+        User::factory()->create([
+            'role' => 'penyewa',
+            'account_status' => 'pending',
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.test',
+            'phone' => '0811111111',
+        ]);
+        User::factory()->create([
+            'role' => 'penyewa',
+            'account_status' => 'approved',
+            'name' => 'Siti Rahma',
+            'email' => 'siti@example.test',
+            'phone' => '0822222222',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['search' => 'Budi']))
+            ->assertOk()
+            ->assertSee('Budi Santoso')
+            ->assertDontSee('Siti Rahma')
+            ->assertDontSee('Admin Utama');
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['search' => 'siti@example.test']))
+            ->assertOk()
+            ->assertSee('Siti Rahma')
+            ->assertDontSee('Budi Santoso');
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['search' => '081111']))
+            ->assertOk()
+            ->assertSee('Budi Santoso')
+            ->assertDontSee('Siti Rahma');
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['search' => 'tidakada']))
+            ->assertOk()
+            ->assertSee('Tidak ada akun penyewa yang cocok dengan "tidakada".');
+    }
+
+    public function test_admin_announcements_bookings_and_payments_render_in_tables(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'account_status' => 'approved']);
+        $tenant = User::factory()->create(['role' => 'penyewa', 'account_status' => 'approved', 'name' => 'Andi Wijaya']);
+        $court = Lapangan::create([
+            'nama_lapangan' => 'Lapangan Tabel',
+            'jenis_lantai' => 'Vinyl',
+            'harga_per_jam' => 80000,
+            'is_active' => true,
+        ]);
+        $booking = Booking::create([
+            'user_id' => $tenant->id,
+            'lapangan_id' => $court->id,
+            'tanggal' => now()->addDays(2)->toDateString(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'total_harga' => 160000,
+            'status' => 'pending',
+        ]);
+        Payment::create([
+            'booking_id' => $booking->id,
+            'metode_pembayaran' => 'Tunai',
+            'jumlah_bayar' => 160000,
+            'bukti_transfer_path' => null,
+            'status' => 'pending',
+        ]);
+        Announcement::create([
+            'user_id' => $admin->id,
+            'judul' => 'Jadwal Turnamen Bulanan',
+            'isi' => 'Pendaftaran dibuka hingga akhir pekan.',
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.announcements.index'))
+            ->assertOk()
+            ->assertSee('<table', false)
+            ->assertSee('Jadwal Turnamen Bulanan');
+
+        $this->actingAs($admin)
+            ->get(route('admin.bookings.index'))
+            ->assertOk()
+            ->assertSee('<table', false)
+            ->assertSee('Lapangan Tabel')
+            ->assertSee('Andi Wijaya');
+
+        $this->actingAs($admin)
+            ->get(route('admin.payments.index'))
+            ->assertOk()
+            ->assertSee('<table', false)
+            ->assertSee('Andi Wijaya')
+            ->assertSee('Tunai di lokasi');
     }
 }

@@ -50,11 +50,23 @@ class AdminController extends Controller
         ]);
     }
 
-    public function accounts()
+    public function accounts(Request $request)
     {
-        $users = User::where('role', 'penyewa')->latest()->paginate(15);
+        $search = $request->string('search')->trim()->toString();
 
-        return view('admin.accounts', compact('users'));
+        $users = User::where('role', 'penyewa')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($subQuery) use ($search): void {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.accounts', compact('users', 'search'));
     }
 
     public function updateAccount(Request $request, User $user)
