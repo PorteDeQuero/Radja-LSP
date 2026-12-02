@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1420" viewBox="0 0 1360 1420">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title-main { font: 700 18px Arial, Helvetica, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .header-text { font: 700 17px Arial, Helvetica, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .actor-label { font: 700 16px Arial, Helvetica, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .uc-text { font: 500 13.5px Arial, Helvetica, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .sub-text { font: 500 12px Arial, Helvetica, sans-serif; fill: #0f172a; text-anchor: middle; }
+      .include-label { font: 500 11.5px Arial, Helvetica, sans-serif; fill: #1e293b; text-anchor: middle; }
+      .assoc { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .include-line { stroke: #1e293b; stroke-width: 1.4; stroke-dasharray: 5,4; fill: none; marker-end: url(#arrow); }
+      .uc-penyewa { fill: #dce8f7; stroke: #334155; stroke-width: 1.4; }
+      .uc-admin { fill: #efe2f5; stroke: #334155; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1360" height="1420" fill="#ffffff"/>
+
+  <!-- Top Title Box -->
+  <rect x="445" y="18" width="470" height="68" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="680" y="47" class="title-main">Use Case Diagram</text>
+  <text x="680" y="70" class="title-main">Sistem Penyewaan Lapangan Badminton</text>
+
+  <!-- System Boundary -->
+  <rect x="180" y="106" width="1000" height="1285" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <!-- Blue Header Bar inside System Boundary -->
+  <path d="M 180 120 Q 180 106 194 106 L 1166 106 Q 1180 106 1180 120 L 1180 156 L 180 156 Z" fill="#b6d2f7" stroke="#0f172a" stroke-width="2"/>
+  <text x="680" y="137" class="header-text">Sistem Penyewaan Lapangan Badminton</text>
+
+  <!-- Left Actor: Penyewa -->
+  <g id="actor-penyewa">
+    <circle cx="84" cy="655" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="84" y1="673" x2="84" y2="735" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="56" y1="696" x2="112" y2="696" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="84" y1="735" x2="60" y2="782" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="84" y1="735" x2="108" y2="782" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="84" y="808" class="actor-label">Penyewa</text>
+  </g>
+
+  <!-- Right Actor: Admin -->
+  <g id="actor-admin">
+    <circle cx="1276" cy="655" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="1276" y1="673" x2="1276" y2="735" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="1248" y1="696" x2="1304" y2="696" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="1276" y1="735" x2="1252" y2="782" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="1276" y1="735" x2="1300" y2="782" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="1276" y="808" class="actor-label">Admin</text>
+  </g>
+
+  <!-- ==================== LEFT COLUMN: PENYEWA USE CASES ==================== -->
+  <!-- 1. Login -->
+  <ellipse cx="360" cy="215" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="220" class="uc-text">Login</text>
+
+  <!-- 2. Registrasi Akun -->
+  <ellipse cx="360" cy="305" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="310" class="uc-text">Registrasi Akun</text>
+
+  <!-- 3. Melihat Status Akun -->
+  <ellipse cx="360" cy="395" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="400" class="uc-text">Melihat Status Akun</text>
+
+  <!-- 4. Melihat Daftar Lapangan -->
+  <ellipse cx="360" cy="485" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="481" class="uc-text">Melihat Daftar</text>
+  <text x="360" y="498" class="uc-text">Lapangan</text>
+
+  <!-- 5. Memilih Lapangan & Jadwal -->
+  <ellipse cx="360" cy="575" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="571" class="uc-text">Memilih Lapangan</text>
+  <text x="360" y="588" class="uc-text">&amp; Jadwal</text>
+
+  <!-- 6. Mengajukan Booking -->
+  <ellipse cx="360" cy="665" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="661" class="uc-text">Mengajukan</text>
+  <text x="360" y="678" class="uc-text">Booking</text>
+
+  <!-- 7. Melihat Riwayat Booking -->
+  <ellipse cx="360" cy="755" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="751" class="uc-text">Melihat Riwayat</text>
+  <text x="360" y="768" class="uc-text">Booking</text>
+
+  <!-- 8. Mengunggah Bukti Pembayaran -->
+  <ellipse cx="360" cy="845" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="841" class="uc-text">Mengunggah Bukti</text>
+  <text x="360" y="858" class="uc-text">Pembayaran</text>
+
+  <!-- 9. Melihat Status Pembayaran -->
+  <ellipse cx="360" cy="935" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="931" class="uc-text">Melihat Status</text>
+  <text x="360" y="948" class="uc-text">Pembayaran</text>
+
+  <!-- 10. Melihat Pengumuman -->
+  <ellipse cx="360" cy="1025" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="1021" class="uc-text">Melihat</text>
+  <text x="360" y="1038" class="uc-text">Pengumuman</text>
+
+  <!-- 11. Logout -->
+  <ellipse cx="360" cy="1330" rx="126" ry="32" class="uc-penyewa"/>
+  <text x="360" y="1335" class="uc-text">Logout</text>
+
+  <!-- Penyewa Associations -->
+  <line x1="112" y1="696" x2="234" y2="215" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="305" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="395" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="485" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="575" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="665" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="755" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="845" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="935" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="1025" class="assoc"/>
+  <line x1="112" y1="696" x2="234" y2="1330" class="assoc"/>
+
+  <!-- ==================== RIGHT COLUMN: ADMIN USE CASES ==================== -->
+  <!-- 1. Login -->
+  <ellipse cx="955" cy="215" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="220" class="uc-text">Login</text>
+
+  <!-- 2. Melihat Dashboard Admin -->
+  <ellipse cx="955" cy="305" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="301" class="uc-text">Melihat Dashboard</text>
+  <text x="955" y="318" class="uc-text">Admin</text>
+
+  <!-- 3. Melihat Daftar Akun Penyewa -->
+  <ellipse cx="955" cy="395" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="391" class="uc-text">Melihat Daftar</text>
+  <text x="955" y="408" class="uc-text">Akun Penyewa</text>
+
+  <!-- 4. Verifikasi Akun Penyewa -->
+  <ellipse cx="955" cy="485" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="481" class="uc-text">Verifikasi</text>
+  <text x="955" y="498" class="uc-text">Akun Penyewa</text>
+
+  <!-- 5. Melihat Daftar Booking -->
+  <ellipse cx="955" cy="575" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="571" class="uc-text">Melihat Daftar</text>
+  <text x="955" y="588" class="uc-text">Booking</text>
+
+  <!-- 6. Verifikasi Booking -->
+  <ellipse cx="955" cy="665" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="670" class="uc-text">Verifikasi Booking</text>
+
+  <!-- 7. Melihat Daftar Pembayaran -->
+  <ellipse cx="955" cy="755" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="751" class="uc-text">Melihat Daftar</text>
+  <text x="955" y="768" class="uc-text">Pembayaran</text>
+
+  <!-- 8. Verifikasi Pembayaran -->
+  <ellipse cx="955" cy="845" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="841" class="uc-text">Verifikasi</text>
+  <text x="955" y="858" class="uc-text">Pembayaran</text>
+
+  <!-- 9. Mengelola Lapangan -->
+  <ellipse cx="955" cy="940" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="936" class="uc-text">Mengelola</text>
+  <text x="955" y="953" class="uc-text">Lapangan</text>
+
+  <!-- Sub-usecases of Mengelola Lapangan -->
+  <ellipse cx="640" cy="1035" rx="55" ry="26" class="uc-admin"/>
+  <text x="640" y="1032" class="sub-text">Tambah</text>
+  <text x="640" y="1046" class="sub-text">Lapangan</text>
+
+  <ellipse cx="762" cy="1035" rx="55" ry="26" class="uc-admin"/>
+  <text x="762" y="1032" class="sub-text">Edit</text>
+  <text x="762" y="1046" class="sub-text">Lapangan</text>
+
+  <ellipse cx="884" cy="1035" rx="55" ry="26" class="uc-admin"/>
+  <text x="884" y="1032" class="sub-text">Hapus</text>
+  <text x="884" y="1046" class="sub-text">Lapangan</text>
+
+  <ellipse cx="1006" cy="1035" rx="55" ry="26" class="uc-admin"/>
+  <text x="1006" y="1032" class="sub-text">Atur</text>
+  <text x="1006" y="1046" class="sub-text">Diskon</text>
+
+  <line x1="875" y1="967" x2="670" y2="1012" class="include-line"/>
+  <line x1="910" y1="970" x2="782" y2="1010" class="include-line"/>
+  <line x1="945" y1="972" x2="895" y2="1008" class="include-line"/>
+  <line x1="985" y1="971" x2="1004" y2="1008" class="include-line"/>
+  <rect x="858" y="982" width="76" height="16" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="896" y="994" class="include-label">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- 10. Mengelola Pengumuman -->
+  <ellipse cx="955" cy="1135" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="1131" class="uc-text">Mengelola</text>
+  <text x="955" y="1148" class="uc-text">Pengumuman</text>
+
+  <!-- Sub-usecases of Mengelola Pengumuman -->
+  <ellipse cx="725" cy="1230" rx="60" ry="26" class="uc-admin"/>
+  <text x="725" y="1227" class="sub-text">Tambah</text>
+  <text x="725" y="1241" class="sub-text">Pengumuman</text>
+
+  <ellipse cx="868" cy="1230" rx="60" ry="26" class="uc-admin"/>
+  <text x="868" y="1227" class="sub-text">Edit</text>
+  <text x="868" y="1241" class="sub-text">Pengumuman</text>
+
+  <ellipse cx="1011" cy="1230" rx="60" ry="26" class="uc-admin"/>
+  <text x="1011" y="1227" class="sub-text">Hapus</text>
+  <text x="1011" y="1241" class="sub-text">Pengumuman</text>
+
+  <line x1="885" y1="1163" x2="750" y2="1206" class="include-line"/>
+  <line x1="935" y1="1167" x2="882" y2="1204" class="include-line"/>
+  <line x1="975" y1="1166" x2="1004" y2="1204" class="include-line"/>
+  <rect x="872" y="1177" width="76" height="16" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="910" y="1189" class="include-label">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- 11. Logout -->
+  <ellipse cx="955" cy="1330" rx="130" ry="32" class="uc-admin"/>
+  <text x="955" y="1335" class="uc-text">Logout</text>
+
+  <!-- Admin Associations -->
+  <line x1="1248" y1="696" x2="1085" y2="215" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="305" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="395" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="485" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="575" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="665" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="755" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="845" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="940" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="1135" class="assoc"/>
+  <line x1="1248" y1="696" x2="1085" y2="1330" class="assoc"/>
+
+  <!-- ==================== CROSS-COLUMN INCLUDE ARROWS ==================== -->
+  <!-- Registrasi Akun -> Verifikasi Akun Penyewa -->
+  <line x1="486" y1="305" x2="824" y2="482" class="include-line"/>
+  <rect x="615" y="379" width="76" height="16" fill="#ffffff"/>
+  <text x="653" y="391" class="include-label">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- Mengajukan Booking -> Verifikasi Booking -->
+  <line x1="486" y1="665" x2="824" y2="665" class="include-line"/>
+  <rect x="617" y="646" width="76" height="16" fill="#ffffff"/>
+  <text x="655" y="658" class="include-label">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- Mengunggah Bukti Pembayaran -> Verifikasi Pembayaran -->
+  <line x1="486" y1="845" x2="824" y2="845" class="include-line"/>
+  <rect x="617" y="826" width="76" height="16" fill="#ffffff"/>
+  <text x="655" y="838" class="include-label">&lt;&lt;include&gt;&gt;</text>
+</svg>

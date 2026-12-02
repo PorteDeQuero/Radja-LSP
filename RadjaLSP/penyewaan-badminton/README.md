@@ -2,6 +2,67 @@
 
 Aplikasi web untuk pendaftaran penyewa, booking lapangan, verifikasi jadwal dan pembayaran, serta publikasi informasi klub.
 
+## Diagram use case
+
+![Diagram Use Case Sistem Penyewaan Lapangan Badminton](docs/use-case-diagram.png)
+
+Versi SVG dapat dilihat pada [docs/use-case-diagram.svg](docs/use-case-diagram.svg), sedangkan versi PlantUML tersedia pada [docs/use-case-diagram.puml](docs/use-case-diagram.puml).
+
+```mermaid
+flowchart LR
+  Guest((Pengunjung))
+  Renter((Penyewa))
+  Admin((Admin))
+
+  subgraph System[Sistem Penyewaan Lapangan Badminton]
+    direction TB
+    A1[Melihat halaman utama]
+    A2[Melihat daftar lapangan]
+    A3[Melihat pengumuman]
+    A4[Registrasi]
+    A5[Login]
+    A6[Logout]
+
+    R1[Melihat status akun]
+    R2[Melihat dashboard penyewa]
+    R3[Melihat riwayat booking]
+    R4[Memilih lapangan dan jadwal]
+    R5[Mengajukan booking]
+    R6[Konfirmasi pembayaran]
+
+    D1[Melihat dashboard admin]
+    D2[Memverifikasi akun penyewa]
+    D3[Memverifikasi booking]
+    D4[Memverifikasi pembayaran]
+    D5[Mengelola lapangan dan diskon]
+    D6[Mengelola pengumuman]
+  end
+
+  Guest --> A1
+  Guest --> A4
+  Guest --> A5
+  A1 --> A2
+  A1 --> A3
+
+  Renter --> A5
+  Renter --> A6
+  Renter --> R1
+  Renter --> R2
+  Renter --> R3
+  Renter --> R4
+  Renter --> R5
+  Renter --> R6
+
+  Admin --> A5
+  Admin --> A6
+  Admin --> D1
+  Admin --> D2
+  Admin --> D3
+  Admin --> D4
+  Admin --> D5
+  Admin --> D6
+```
+
 ## Teknologi
 
 - PHP 8.3+ dan Laravel 13

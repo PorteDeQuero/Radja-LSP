@@ -1,0 +1,82 @@
+@startuml
+left to right direction
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 14
+
+title Use Case Diagram\nSistem Penyewaan Lapangan Badminton
+
+actor "Penyewa" as Penyewa
+actor "Admin" as Admin
+
+rectangle "Sistem Penyewaan Lapangan Badminton" {
+  usecase "Login" as UC_P_Login #DCE8F7
+  usecase "Registrasi Akun" as UC_P_Register #DCE8F7
+  usecase "Melihat Status Akun" as UC_P_Status #DCE8F7
+  usecase "Melihat Daftar\nLapangan" as UC_P_Courts #DCE8F7
+  usecase "Memilih Lapangan\n& Jadwal" as UC_P_Schedule #DCE8F7
+  usecase "Mengajukan\nBooking" as UC_P_Booking #DCE8F7
+  usecase "Melihat Riwayat\nBooking" as UC_P_History #DCE8F7
+  usecase "Mengunggah Bukti\nPembayaran" as UC_P_PayUpload #DCE8F7
+  usecase "Melihat Status\nPembayaran" as UC_P_PayStatus #DCE8F7
+  usecase "Melihat\nPengumuman" as UC_P_Announce #DCE8F7
+  usecase "Logout" as UC_P_Logout #DCE8F7
+
+  usecase "Login" as UC_A_Login #EFE2F5
+  usecase "Melihat Dashboard\nAdmin" as UC_A_Dash #EFE2F5
+  usecase "Melihat Daftar\nAkun Penyewa" as UC_A_AccList #EFE2F5
+  usecase "Verifikasi\nAkun Penyewa" as UC_A_AccVerify #EFE2F5
+  usecase "Melihat Daftar\nBooking" as UC_A_BookList #EFE2F5
+  usecase "Verifikasi Booking" as UC_A_BookVerify #EFE2F5
+  usecase "Melihat Daftar\nPembayaran" as UC_A_PayList #EFE2F5
+  usecase "Verifikasi\nPembayaran" as UC_A_PayVerify #EFE2F5
+  usecase "Mengelola\nLapangan" as UC_A_Courts #EFE2F5
+  usecase "Tambah\nLapangan" as UC_A_CourtAdd #EFE2F5
+  usecase "Edit\nLapangan" as UC_A_CourtEdit #EFE2F5
+  usecase "Hapus\nLapangan" as UC_A_CourtDel #EFE2F5
+  usecase "Atur\nDiskon" as UC_A_Discount #EFE2F5
+  usecase "Mengelola\nPengumuman" as UC_A_Announce #EFE2F5
+  usecase "Tambah\nPengumuman" as UC_A_AnnAdd #EFE2F5
+  usecase "Edit\nPengumuman" as UC_A_AnnEdit #EFE2F5
+  usecase "Hapus\nPengumuman" as UC_A_AnnDel #EFE2F5
+  usecase "Logout" as UC_A_Logout #EFE2F5
+}
+
+Penyewa -- UC_P_Login
+Penyewa -- UC_P_Register
+Penyewa -- UC_P_Status
+Penyewa -- UC_P_Courts
+Penyewa -- UC_P_Schedule
+Penyewa -- UC_P_Booking
+Penyewa -- UC_P_History
+Penyewa -- UC_P_PayUpload
+Penyewa -- UC_P_PayStatus
+Penyewa -- UC_P_Announce
+Penyewa -- UC_P_Logout
+
+UC_A_Login -- Admin
+UC_A_Dash -- Admin
+UC_A_AccList -- Admin
+UC_A_AccVerify -- Admin
+UC_A_BookList -- Admin
+UC_A_BookVerify -- Admin
+UC_A_PayList -- Admin
+UC_A_PayVerify -- Admin
+UC_A_Courts -- Admin
+UC_A_Announce -- Admin
+UC_A_Logout -- Admin
+
+UC_P_Register ..> UC_A_AccVerify : <<include>>
+UC_P_Booking ..> UC_A_BookVerify : <<include>>
+UC_P_PayUpload ..> UC_A_PayVerify : <<include>>
+
+UC_A_Courts ..> UC_A_CourtAdd : <<include>>
+UC_A_Courts ..> UC_A_CourtEdit : <<include>>
+UC_A_Courts ..> UC_A_CourtDel : <<include>>
+UC_A_Courts ..> UC_A_Discount : <<include>>
+
+UC_A_Announce ..> UC_A_AnnAdd : <<include>>
+UC_A_Announce ..> UC_A_AnnEdit : <<include>>
+UC_A_Announce ..> UC_A_AnnDel : <<include>>
+@enduml
