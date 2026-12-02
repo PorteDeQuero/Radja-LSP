@@ -1,76 +1,144 @@
 # Sportify — Penyewaan Lapangan Badminton
 
-Aplikasi web untuk pendaftaran penyewa, booking lapangan, verifikasi jadwal dan pembayaran, serta publikasi informasi klub.
+Aplikasi web untuk melihat lapangan dan pengumuman klub, mengajukan booking, mengirim konfirmasi pembayaran, serta mengelola operasional penyewaan melalui panel admin.
 
-## Diagram use case
+## Fitur
 
-![Diagram Use Case Sistem Penyewaan Lapangan Badminton](docs/use-case-diagram.png)
+### Pengunjung dan penyewa
 
-Versi SVG dapat dilihat pada [docs/use-case-diagram.svg](docs/use-case-diagram.svg), sedangkan versi PlantUML tersedia pada [docs/use-case-diagram.puml](docs/use-case-diagram.puml).
+- Melihat lapangan aktif dan pengumuman yang telah diterbitkan.
+- Membuat akun penyewa; akun baru menunggu persetujuan admin.
+- Melihat status akun dan riwayat booking.
+- Memilih lapangan, tanggal, dan jam booking. Durasi minimum adalah satu jam.
+- Mengirim konfirmasi pembayaran melalui transfer bank, QRIS, atau tunai. Bukti gambar wajib untuk transfer bank dan QRIS.
+- Melihat daftar lapangan dan pengumuman dengan pagination. Beranda menampilkan maksimal 2 lapangan dan 6 pengumuman per halaman; halaman pengumuman penyewa menampilkan 6 pengumuman per halaman.
 
-```mermaid
-flowchart LR
-  Guest((Pengunjung))
-  Renter((Penyewa))
-  Admin((Admin))
+### Admin
 
-  subgraph System[Sistem Penyewaan Lapangan Badminton]
-    direction TB
-    A1[Melihat halaman utama]
-    A2[Melihat daftar lapangan]
-    A3[Melihat pengumuman]
-    A4[Registrasi]
-    A5[Login]
-    A6[Logout]
+- Menyetujui atau menolak akun penyewa, booking, dan pembayaran.
+- Mengelola lapangan, harga, foto, status aktif, serta diskon dengan waktu kedaluwarsa.
+- Mengelola pengumuman teks, gambar, dan video.
+- Melihat ringkasan aktivitas booking dan pendapatan terverifikasi.
 
-    R1[Melihat status akun]
-    R2[Melihat dashboard penyewa]
-    R3[Melihat riwayat booking]
-    R4[Memilih lapangan dan jadwal]
-    R5[Mengajukan booking]
-    R6[Konfirmasi pembayaran]
+Booking yang waktunya bertabrakan dengan booking lain yang telah disetujui tidak dapat disetujui. Harga booking dihitung berdasarkan harga per jam dan durasi, termasuk diskon lapangan yang sedang berlaku.
 
-    D1[Melihat dashboard admin]
-    D2[Memverifikasi akun penyewa]
-    D3[Memverifikasi booking]
-    D4[Memverifikasi pembayaran]
-    D5[Mengelola lapangan dan diskon]
-    D6[Mengelola pengumuman]
-  end
+## Teknologi dan dependensi
 
-  Guest --> A1
-  Guest --> A4
-  Guest --> A5
-  A1 --> A2
-  A1 --> A3
+| Bagian | Teknologi |
+|---|---|
+| Backend | PHP `^8.3`, Laravel `^13.17` |
+| Database | MySQL atau MariaDB |
+| Tampilan | Blade, Tailwind CSS `^4` |
+| Build frontend | Node.js/npm, Vite `^8`, Laravel Vite Plugin `^3` |
+| Testing | PHPUnit `^12.5`, Faker |
 
-  Renter --> A5
-  Renter --> A6
-  Renter --> R1
-  Renter --> R2
-  Renter --> R3
-  Renter --> R4
-  Renter --> R5
-  Renter --> R6
+Dependensi PHP utama dikelola melalui `composer.json` dan `composer.lock`. Dependensi frontend dikelola melalui `package.json` dan `package-lock.json`. Laravel Tinker tersedia untuk kebutuhan pengembangan.
 
-  Admin --> A5
-  Admin --> A6
-  Admin --> D1
-  Admin --> D2
-  Admin --> D3
-  Admin --> D4
-  Admin --> D5
-  Admin --> D6
+### Kebutuhan sistem
+
+- PHP 8.3 atau lebih baru dengan ekstensi `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `session`, `tokenizer`, dan `xml` aktif.
+- Composer 2.
+- Node.js dan npm yang kompatibel dengan Vite 8.
+- MySQL atau MariaDB yang dapat diakses aplikasi.
+- Hak tulis PHP untuk direktori `storage` dan `bootstrap/cache`.
+
+Pastikan ekstensi database aktif di PHP CLI:
+
+```bash
+php -m
 ```
 
-## Teknologi
+Output harus memuat `PDO` dan `pdo_mysql`.
 
-- PHP 8.3+ dan Laravel 13
-- MySQL/MariaDB
-- Blade, Tailwind CSS 4, Vite 8
-- Eloquent ORM dan Laravel public storage
+## Instalasi lokal
 
-## Skema database
+Langkah berikut menggunakan shell Linux/macOS. Jalankan perintah dari direktori aplikasi `RadjaLSP/penyewaan-badminton`.
+
+1. Pasang dependensi PHP dan frontend:
+
+   ```bash
+   composer install
+   npm install
+   ```
+
+2. Buat file konfigurasi lokal:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Buat database MySQL/MariaDB. Contoh berikut membuat database aplikasi dan database khusus test; ganti password contoh sebelum digunakan:
+
+   ```sql
+   CREATE DATABASE badminton_lsp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE badminton_lsp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'badminton_app'@'127.0.0.1' IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_KUAT';
+   GRANT ALL PRIVILEGES ON badminton_lsp.* TO 'badminton_app'@'127.0.0.1';
+   GRANT ALL PRIVILEGES ON badminton_lsp_test.* TO 'badminton_app'@'127.0.0.1';
+   ```
+
+   Jika database atau akun database sudah tersedia, langkah SQL ini dapat dilewati.
+
+4. Atur koneksi database di `.env`:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=badminton_lsp
+   DB_USERNAME=badminton_app
+   DB_PASSWORD=GANTI_DENGAN_PASSWORD_KUAT
+   ```
+
+5. Siapkan aplikasi dan data awal:
+
+   ```bash
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan storage:link
+   npm run build
+   ```
+
+   `migrate --seed` menjalankan migrasi tanpa menghapus tabel yang sudah ada. Untuk mereset database pengembangan secara sengaja, gunakan `php artisan migrate:fresh --seed`; perintah ini menghapus seluruh tabel sebelum membuat ulang database.
+
+6. Jalankan server pengembangan dengan batas upload yang sesuai:
+
+   ```bash
+   (cd public && php \
+     -d upload_max_filesize=25M \
+     -d post_max_size=30M \
+     -d memory_limit=512M \
+     -S 127.0.0.1:8000 \
+     ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php)
+   ```
+
+   Buka `http://127.0.0.1:8000`. Tekan `Ctrl+C` pada terminal server untuk menghentikannya.
+
+### Konfigurasi upload
+
+Validasi aplikasi membatasi foto lapangan dan bukti pembayaran hingga 5 MB, serta media pengumuman hingga 20 MB. Media pengumuman yang didukung adalah JPG, JPEG, PNG, WebP, MP4, WebM, dan MOV.
+
+File `public/.user.ini` menetapkan `upload_max_filesize=25M`, `post_max_size=30M`, dan `memory_limit=512M` untuk server PHP-FPM/FastCGI. Jika menggunakan server web lain, sesuaikan juga konfigurasi PHP dan batas ukuran request pada server tersebut. Untuk server pengembangan di atas, gunakan perintah PHP langsung; opsi `-d` pada proses `php artisan serve` tidak otomatis diteruskan ke proses server turunannya.
+
+File yang diunggah disimpan di `storage/app/public` dan disajikan melalui symbolic link `public/storage`. Pastikan direktori `storage` dapat ditulis oleh proses PHP.
+
+## Menjalankan test
+
+Test suite menggunakan database `badminton_lsp_test` yang dikonfigurasi di `phpunit.xml`. Buat database tersebut terlebih dahulu dan pastikan kredensial database yang digunakan oleh test memiliki akses; jika perlu, atur kredensial test di `.env.testing`. Jangan arahkan test ke database yang berisi data penting karena test dapat mengubah skemanya.
+
+```bash
+php artisan test --compact
+```
+
+Untuk mem-build ulang aset frontend setelah perubahan:
+
+```bash
+npm run build
+```
+
+## Struktur data
+
+Data utama aplikasi terdiri dari pengguna, lapangan, booking, pembayaran, dan pengumuman. Tabel `cache` dan `jobs` juga dibuat oleh migrasi Laravel.
 
 ```mermaid
 erDiagram
@@ -93,6 +161,8 @@ erDiagram
         decimal harga_per_jam
         string foto_path
         boolean is_active
+        integer diskon_persen
+        timestamp diskon_berakhir_at
     }
     BOOKINGS {
         bigint id PK
@@ -125,58 +195,26 @@ erDiagram
     }
 ```
 
-## Instalasi dan konfigurasi (Linux)
+## Akun demo
 
-Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql` aktif, Composer, Node.js/npm, dan MySQL/MariaDB tersedia. Dari direktori proyek:
-
-1. `composer install`
-2. `npm install`
-3. Aktifkan ekstensi PDO MySQL untuk PHP CLI (misalnya `extension=pdo_mysql` pada `php.ini` atau file konfigurasi tambahan PHP), lalu pastikan `php -m` menampilkan `PDO` dan `pdo_mysql`.
-4. Buat database MySQL `badminton_lsp` dan database test terpisah `badminton_lsp_test`. Jika akun aplikasi belum tersedia, jalankan perintah berikut sebagai administrator MySQL; ganti password contoh sebelum digunakan:
-
-   ```sql
-   CREATE DATABASE badminton_lsp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE DATABASE badminton_lsp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'badminton_app'@'127.0.0.1' IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_KUAT';
-   GRANT ALL PRIVILEGES ON badminton_lsp.* TO 'badminton_app'@'127.0.0.1';
-   GRANT ALL PRIVILEGES ON badminton_lsp_test.* TO 'badminton_app'@'127.0.0.1';
-   ```
-
-5. Salin `.env.example` menjadi `.env` bila belum ada, lalu atur:
-   - `DB_CONNECTION=mysql`
-   - `DB_HOST=127.0.0.1`
-   - `DB_PORT=3306`
-   - `DB_DATABASE=badminton_lsp`
-   - `DB_USERNAME=badminton_app` dan `DB_PASSWORD` sesuai user MySQL yang dibuat.
-6. Jalankan `php artisan key:generate`.
-7. Jalankan `php artisan migrate:fresh --seed`.
-8. Jalankan `php artisan storage:link`.
-9. Bangun aset dengan `npm run build`.
-10. Jalankan server pengembangan PHP langsung dari direktori proyek menggunakan `(cd public && php -d upload_max_filesize=25M -d post_max_size=30M -d memory_limit=512M -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php)`, lalu buka `http://127.0.0.1:8000`.
-
-Test suite menggunakan MySQL `badminton_lsp_test` (bukan database aplikasi) karena test melakukan refresh skema.
-
-Folder `storage/app/public` berisi foto lapangan, media pengumuman, dan bukti pembayaran yang diunggah. Jalankan server dengan akses tulis ke `storage` dan `bootstrap/cache`.
-
-Batas upload PHP disetel ke 25 MB per file, 30 MB per request, dan memori 512 MB di `public/.user.ini` untuk server PHP-FPM/FastCGI. Untuk server pengembangan, gunakan perintah langsung di langkah 10 agar opsi PHP berlaku pada proses yang menangani request; `php artisan serve` menjalankan proses server terpisah yang tidak mewarisi opsi `-d`. Konfigurasi ini mencakup batas media pengumuman aplikasi sebesar 20 MB dan mencegah renderer error kehabisan memori saat menangani request upload yang terlalu besar.
-
-## Alur aplikasi
-
-- Penyewa mendaftar; akun baru berstatus `pending` dan harus disetujui admin sebelum booking.
-- Booking menghitung tarif dari durasi. Booking hanya dapat disetujui jika tidak bertabrakan dengan booking lain yang sudah `approved` pada lapangan dan tanggal yang sama.
-- Pembayaran dapat dikonfirmasi untuk booking yang disetujui; penyewa mengunggah bukti berupa gambar.
-- Admin mengelola akun penyewa, persetujuan booking/pembayaran, lapangan, dan pengumuman gambar/video.
-- Beranda menampilkan lapangan aktif dua per halaman dan pengumuman enam per halaman. Halaman pengumuman penyewa juga menampilkan enam pengumuman per halaman. Pagination diperbarui tanpa memuat ulang seluruh halaman dan mempertahankan posisi scroll.
-
-## Antarmuka dan animasi
-
-Antarmuka menggunakan Tailwind CSS dengan kartu translucent/glass, latar gradien, navigasi responsif, serta fokus keyboard yang jelas. GIF rally badminton lokal di `public/images/badminton-rally.gif` dipakai pada hero dan keadaan akun/daftar kosong, sehingga tidak memerlukan layanan gambar eksternal.
-
-## Akun uji coba
+Seeder membuat satu akun admin dan satu akun penyewa yang sudah disetujui:
 
 | Peran | Email | Kata sandi |
 |---|---|---|
 | Admin | `admin@badminton.test` | `password` |
 | Penyewa | `penyewa@badminton.test` | `password` |
 
-Seed database dengan `php artisan db:seed` untuk membuat kedua akun, dua lapangan awal, dan satu pengumuman.
+Akun tersebut hanya untuk pengembangan lokal. Ganti atau nonaktifkan kredensial demo sebelum aplikasi digunakan di lingkungan yang dapat diakses publik.
+
+Data awal juga mencakup dua lapangan dan satu pengumuman. Untuk mengisi atau memperbarui data seeder tanpa menghapus data lain, jalankan:
+
+```bash
+php artisan db:seed
+```
+
+## Diagram use case
+
+![Diagram Use Case Sistem Penyewaan Lapangan Badminton](docs/use-case-diagram.png)
+
+- [Versi SVG](docs/use-case-diagram.svg)
+- [Sumber PlantUML](docs/use-case-diagram.puml)
