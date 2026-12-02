@@ -152,11 +152,13 @@ Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql` aktif, Composer, Node.js/npm, dan 
 7. Jalankan `php artisan migrate:fresh --seed`.
 8. Jalankan `php artisan storage:link`.
 9. Bangun aset dengan `npm run build`.
-10. Jalankan aplikasi menggunakan `php artisan serve` dan buka `http://127.0.0.1:8000`.
+10. Jalankan aplikasi menggunakan `php -d upload_max_filesize=25M -d post_max_size=30M artisan serve` dan buka `http://127.0.0.1:8000`.
 
 Test suite menggunakan MySQL `badminton_lsp_test` (bukan database aplikasi) karena test melakukan refresh skema.
 
 Folder `storage/app/public` berisi foto lapangan, media pengumuman, dan bukti pembayaran yang diunggah. Jalankan server dengan akses tulis ke `storage` dan `bootstrap/cache`.
+
+Batas upload PHP disetel ke 25 MB per file dan 30 MB per request di `public/.user.ini` untuk server PHP-FPM/FastCGI. Server pengembangan `php artisan serve` memakai konfigurasi PHP CLI, jadi jalankan dengan opsi `-d` seperti langkah 10. Konfigurasi ini mencakup batas media pengumuman aplikasi sebesar 20 MB.
 
 ## Alur aplikasi
 
